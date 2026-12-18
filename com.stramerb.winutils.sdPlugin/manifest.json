@@ -1,0 +1,511 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Actions": [
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/shutdown",
+      "Name": "Shut Down",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/shutdown",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Shuts down the PC (confirmation configurable).",
+      "UUID": "com.stramerb.winutils.shutdown",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/restart",
+      "Name": "Restart",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/restart",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Restarts the PC (confirmation configurable).",
+      "UUID": "com.stramerb.winutils.restart",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/advancedrestart",
+      "Name": "Restart: Advanced Startup",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/advancedrestart",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Restarts into the Windows recovery menu.",
+      "UUID": "com.stramerb.winutils.advancedrestart",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/logoff",
+      "Name": "Sign Out",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/logoff",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Signs out the current user.",
+      "UUID": "com.stramerb.winutils.logoff",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/lock",
+      "Name": "Lock Screen",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/lock",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Locks the PC (like Win+L).",
+      "UUID": "com.stramerb.winutils.lock",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/shutdowntimer",
+      "Name": "Shutdown Timer",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/shutdowntimer",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "Tooltip": "Shut down / restart after X minutes. Press again to cancel.",
+      "UUID": "com.stramerb.winutils.shutdowntimer",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/powerplan",
+      "Name": "Power Plan",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/powerplan",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Switches the power plan (fixed or cycling).",
+      "UUID": "com.stramerb.winutils.powerplan",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/keepawake",
+      "Name": "Keep Awake",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/keepawake",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "Tooltip": "Prevents sleep (and optionally display off). Toggle.",
+      "UUID": "com.stramerb.winutils.keepawake",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/speakermute",
+      "Name": "Mute Sound",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/speakermute",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Speakers mute / unmute. Toggle.",
+      "UUID": "com.stramerb.winutils.speakermute",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/volume",
+      "Name": "Volume",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/volume",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Volume up, down or to a fixed value. Hold to repeat.",
+      "UUID": "com.stramerb.winutils.volume",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/micmute",
+      "Name": "Mute Microphone",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/micmute",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "Tooltip": "Microphone mute / unmute or push-to-talk.",
+      "UUID": "com.stramerb.winutils.micmute",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/media",
+      "Name": "Media",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/media",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Play/pause, next, previous, stop.",
+      "UUID": "com.stramerb.winutils.media",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/bluetooth",
+      "Name": "Bluetooth",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/bluetooth",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Bluetooth on / off. Toggle.",
+      "UUID": "com.stramerb.winutils.bluetooth",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/wifi",
+      "Name": "Wi-Fi",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/wifi",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Wi-Fi on / off. Toggle.",
+      "UUID": "com.stramerb.winutils.wifi",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/hotspot",
+      "Name": "Mobile Hotspot",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/hotspot",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Mobile hotspot on / off. Toggle.",
+      "UUID": "com.stramerb.winutils.hotspot",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/flushdns",
+      "Name": "Flush DNS Cache",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/flushdns",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "ipconfig /flushdns",
+      "UUID": "com.stramerb.winutils.flushdns",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/vpn",
+      "Name": "VPN",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/vpn",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Connect / disconnect a Windows VPN profile. Toggle.",
+      "UUID": "com.stramerb.winutils.vpn",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/recyclebin",
+      "Name": "Empty Recycle Bin",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/recyclebin",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Empties the recycle bin, shows its size.",
+      "UUID": "com.stramerb.winutils.recyclebin",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/clipboard",
+      "Name": "Clear Clipboard",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/clipboard",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Clears the clipboard and its history.",
+      "UUID": "com.stramerb.winutils.clipboard",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/screenshot",
+      "Name": "Screenshot",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/screenshot",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Region (Snipping Tool), full screen or active window.",
+      "UUID": "com.stramerb.winutils.screenshot",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/taskmanager",
+      "Name": "Task Manager",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/taskmanager",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Opens the Task Manager.",
+      "UUID": "com.stramerb.winutils.taskmanager",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/restartexplorer",
+      "Name": "Restart Explorer",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/restartexplorer",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Restarts explorer.exe (frozen taskbar).",
+      "UUID": "com.stramerb.winutils.restartexplorer",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/killwindow",
+      "Name": "Kill Window",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/killwindow",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Terminates the foreground app (hold).",
+      "UUID": "com.stramerb.winutils.killwindow",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/settings",
+      "Name": "Windows Settings",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/settings",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Opens a page of the Windows settings.",
+      "UUID": "com.stramerb.winutils.settings",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/ejectdrive",
+      "Name": "Eject USB",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/ejectdrive",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Safely ejects a drive.",
+      "UUID": "com.stramerb.winutils.ejectdrive",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/lockkeys",
+      "Name": "Caps / Num / Scroll Lock",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/lockkeys",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": true,
+      "Tooltip": "Toggles the key and shows its state.",
+      "UUID": "com.stramerb.winutils.lockkeys",
+      "UserTitleEnabled": false
+    },
+    {
+      "Controllers": [
+        "Keypad"
+      ],
+      "Icon": "icons/actions/sysmon",
+      "Name": "System Monitor",
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "icons/keys/sysmon",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "Tooltip": "CPU, RAM, GPU, drives, network, battery, clock … (choose in settings).",
+      "UUID": "com.stramerb.winutils.sysmon",
+      "UserTitleEnabled": false
+    }
+  ],
+  "Author": "Benjamin Stramer",
+  "Category": "Windows Utilities",
+  "CategoryIcon": "icons/category",
+  "CodePath": "winutils.exe",
+  "CodePathWin": "winutils.exe",
+  "Description": "Standard Windows functions (power, audio, Bluetooth/Wi-Fi, hotspot, VPN, tools) and system monitors on OpenDeck keys. No admin rights needed.",
+  "Icon": "icons/plugin",
+  "Name": "Windows Utilities",
+  "OS": [
+    {
+      "MinimumVersion": "10",
+      "Platform": "windows"
+    }
+  ],
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "6.4"
+  },
+  "URL": "https://github.com/stramerb",
+  "Version": "1.0.0.0"
+}

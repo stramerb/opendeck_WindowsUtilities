@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html>
+<head lang="en">
+  <meta charset="utf-8" />
+  <title>Windows Utilities</title>
+  <script src="sdpi-components.js"></script>
+  <style>
+    body { font-family:"Segoe UI",Arial,sans-serif; }
+    .h { font-weight:600; font-size:12px; color:#9a9a9a; margin:14px 0 4px 8px; text-transform:uppercase; letter-spacing:.04em; }
+    .hint { font-size:11px; color:#8a8a8a; margin:-4px 0 10px 106px; line-height:1.35; max-width:236px; }
+    [hidden] { display:none !important; }
+    #savebar { position:fixed; left:0; right:0; bottom:0; padding:8px 12px 10px 106px; background:#2d2d2d; border-top:1px solid #3a3a3a; display:flex; align-items:center; gap:10px; z-index:5; }
+    #savebar sdpi-button { width:140px; }
+    #savemsg { font-size:11px; color:#8fd18f; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== action specific ===== -->
+
+  <div data-for="shutdown restart advancedrestart logoff killwindow recyclebin">
+    <sdpi-item label="Confirm">
+      <sdpi-select setting="confirm">
+        <option value="none">None – run immediately</option>
+        <option value="hold">Hold (0.8 s)</option>
+        <option value="double">Press twice</option>
+      </sdpi-select>
+    </sdpi-item>
+  </div>
+
+  <div data-for="shutdowntimer">
+    <sdpi-item label="Mode">
+      <sdpi-select setting="timerMode">
+        <option value="minutes">In X minutes</option>
+        <option value="at">At a time of day</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Time" data-show="timerMode=at">
+      <sdpi-textfield setting="timeAt" placeholder="23:30"></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Minutes" data-show="timerMode!=at">
+      <sdpi-textfield setting="minutes" placeholder="60" pattern="[0-9]+([,.][0-9]+)?"></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Then">
+      <sdpi-select setting="timerAction">
+        <option value="shutdown">Shut down</option>
+        <option value="restart">Restart</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Blink from">
+      <sdpi-select setting="warnMin">
+        <option value="0">never</option>
+        <option value="1">1 min before</option>
+        <option value="2">2 min before</option>
+        <option value="5">5 min before</option>
+        <option value="10">10 min before</option>
+        <option value="15">15 min before</option>
+      </sdpi-select>
+    </sdpi-item>
+    <div class="hint">Press to start the timer, press again to cancel it (shutdown /a).</div>
+  </div>
+
+  <div data-for="powerplan">
+    <sdpi-item label="Mode">
+      <sdpi-select setting="planMode">
+        <option value="cycle">Cycle through plans</option>
+        <option value="fixed">Activate a fixed plan</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Plan" data-show="planMode=fixed">
+      <sdpi-select setting="plan" datasource="getPowerPlans" show-refresh placeholder="Select plan"></sdpi-select>
+    </sdpi-item>
+  </div>
+
+  <div data-for="keepawake">
+    <sdpi-item label="Auto off">
+      <sdpi-select setting="autoOffMin">
+        <option value="0">never</option>
+        <option value="15">after 15 min</option>
+        <option value="30">after 30 min</option>
+        <option value="60">after 1 h</option>
+        <option value="120">after 2 h</option>
+        <option value="240">after 4 h</option>
+        <option value="480">after 8 h</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Display">
+      <sdpi-checkbox setting="keepDisplay" label="keep display on too"></sdpi-checkbox>
+    </sdpi-item>
+  </div>
+
+  <div data-for="volume">
+    <sdpi-item label="Function">
+      <sdpi-select setting="volMode">
+        <option value="up">Volume up</option>
+        <option value="down">Volume down</option>
+        <option value="set">Set to value</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Step (%)" data-show="volMode!=set">
+      <sdpi-range setting="volStep" min="1" max="20" step="1" showlabels></sdpi-range>
+    </sdpi-item>
+    <sdpi-item label="Target (%)" data-show="volMode=set">
+      <sdpi-range setting="volTarget" min="0" max="100" step="5" showlabels></sdpi-range>
+    </sdpi-item>
+    <sdpi-item label="Display">
+      <sdpi-checkbox setting="showValue" label="show current volume"></sdpi-checkbox>
+    </sdpi-item>
+  </div>
+
+  <div data-for="micmute">
+    <sdpi-item label="Mode">
+      <sdpi-select setting="micMode">
+        <option value="toggle">Toggle (on / off)</option>
+        <option value="ptt">Push-to-talk (on while held)</option>
+      </sdpi-select>
+    </sdpi-item>
+  </div>
+
+  <div data-for="media">
+    <sdpi-item label="Function">
+      <sdpi-select setting="mediaFn">
+        <option value="playpause">Play / Pause</option>
+        <option value="next">Next track</option>
+        <option value="prev">Previous track</option>
+        <option value="stop">Stop</option>
+      </sdpi-select>
+    </sdpi-item>
+  </div>
+
+  <div data-for="vpn">
+    <sdpi-item label="VPN profile">
+      <sdpi-select setting="vpnName" datasource="getVpns" show-refresh placeholder="Select profile"></sdpi-select>
+    </sdpi-item>
+    <div class="hint">Only VPN profiles from Windows Settings → Network → VPN. If Windows needs credentials, the connection dialog opens.</div>
+  </div>
+
+  <div data-for="recyclebin">
+    <sdpi-item label="Display">
+      <sdpi-checkbox setting="showSize" label="show size on the key"></sdpi-checkbox>
+    </sdpi-item>
+  </div>
+
+  <div data-for="screenshot">
+    <sdpi-item label="Type">
+      <sdpi-select setting="shotMode">
+        <option value="region">Region (Snipping Tool)</option>
+        <option value="full">Full screen → Pictures\Screenshots</option>
+        <option value="window">Active window → clipboard</option>
+      </sdpi-select>
+    </sdpi-item>
+  </div>
+
+  <div data-for="settings">
+    <sdpi-item label="Page">
+      <sdpi-select setting="page" datasource="getPages"></sdpi-select>
+    </sdpi-item>
+  </div>
+
+  <div data-for="ejectdrive">
+    <sdpi-item label="Drive">
+      <sdpi-select setting="drive" datasource="getDrives" show-refresh placeholder="Select drive"></sdpi-select>
+    </sdpi-item>
+  </div>
+
+  <div data-for="lockkeys">
+    <sdpi-item label="Key">
+      <sdpi-select setting="lockKey">
+        <option value="caps">Caps Lock</option>
+        <option value="num">Num Lock</option>
+        <option value="scroll">Scroll Lock</option>
+      </sdpi-select>
+    </sdpi-item>
+  </div>
+
+  <div data-for="sysmon">
+    <sdpi-item label="Display">
+      <sdpi-select setting="metric" id="metric">
+        <optgroup label="CPU / RAM / GPU">
+          <option value="cpu">CPU usage</option>
+          <option value="cpucore">CPU: busiest core</option>
+          <option value="cpuclock">CPU clock</option>
+          <option value="ram">RAM used (%)</option>
+          <option value="ramused">RAM used (GB)</option>
+          <option value="ramfree">RAM free (GB)</option>
+          <option value="commit">Commit / page file</option>
+          <option value="gpu">GPU usage</option>
+          <option value="vram">GPU memory (VRAM)</option>
+          <option value="top">Top processes</option>
+          <option value="procs">Process count</option>
+        </optgroup>
+        <optgroup label="Drives">
+          <option value="diskfree">Free space</option>
+          <option value="diskact">Activity (%)</option>
+          <option value="diskio">Read / write</option>
+          <option value="recycle">Recycle bin size</option>
+        </optgroup>
+        <optgroup label="Network">
+          <option value="netspeed">Download / Upload</option>
+          <option value="nettotal">Traffic since start</option>
+          <option value="ping">Ping</option>
+          <option value="online">Online status</option>
+          <option value="localip">Local IP</option>
+          <option value="publicip">Public IP</option>
+          <option value="wifi">Wi-Fi signal strength</option>
+          <option value="vpnstatus">VPN connected?</option>
+        </optgroup>
+        <optgroup label="Battery">
+          <option value="battery">Charge level</option>
+          <option value="batterystate">Charging / battery</option>
+          <option value="batterytime">Time left</option>
+        </optgroup>
+        <optgroup label="Audio">
+          <option value="volume">Volume</option>
+          <option value="outdevice">Output device</option>
+          <option value="miccheck">Mic check (press, 10 s)</option>
+        </optgroup>
+        <optgroup label="System / time">
+          <option value="uptime">Uptime</option>
+          <option value="clock">Clock</option>
+          <option value="date">Date</option>
+          <option value="week">Calendar week</option>
+          <option value="idle">Idle time</option>
+          <option value="reboot">Restart pending</option>
+          <option value="powerplan">Active power plan</option>
+          <option value="hostname">PC name</option>
+          <option value="user">User</option>
+          <option value="pluginload">Plugin / OpenDeck load</option>
+        </optgroup>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Layout">
+      <sdpi-select setting="layout">
+        <option value="single">One sensor</option>
+        <option value="dual">Two sensors with bars (experimental)</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="2nd sensor" data-show="layout=dual">
+      <sdpi-select setting="metric2" id="metric2"></sdpi-select>
+    </sdpi-item>
+    <div class="hint" data-show="layout=dual">Experimental: only number sensors (CPU, RAM, GPU, disk, ping, Wi-Fi, battery, volume, load). Others show "n/a".</div>
+
+    <sdpi-item label="Sort by" data-metric="top">
+      <sdpi-select setting="topBy">
+        <option value="cpu">CPU</option>
+        <option value="ram">RAM</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Layout" data-metric="top">
+      <sdpi-select setting="topMode">
+        <option value="rank">One rank (name + value)</option>
+        <option value="list">List</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Rank" data-metric="top" data-show="topMode!=list">
+      <sdpi-select setting="rank">
+        <option value="1">#1 – highest usage</option>
+        <option value="2">#2</option>
+        <option value="3">#3</option>
+        <option value="4">#4</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Count" data-metric="top" data-show="topMode=list">
+      <sdpi-select setting="listCount">
+        <option value="2">Top 2</option>
+        <option value="3">Top 3</option>
+        <option value="4">Top 4</option>
+      </sdpi-select>
+    </sdpi-item>
+
+    <sdpi-item label="Partition" data-metric="diskfree diskact diskio">
+      <sdpi-select setting="drive" datasource="getDrives" show-refresh placeholder="C:"></sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Value" data-metric="diskfree">
+      <sdpi-select setting="diskValue">
+        <option value="free">Free (GB)</option>
+        <option value="used">Used (GB)</option>
+        <option value="pctfree">Free (%)</option>
+        <option value="pctused">Used (%)</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Value" data-metric="ram">
+      <sdpi-select setting="ramUnit">
+        <option value="pct">Percent</option>
+        <option value="gb">GB</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Show" data-metric="diskio">
+      <sdpi-select setting="ioMode">
+        <option value="both">Read &amp; write</option>
+        <option value="read">Read only</option>
+        <option value="write">Write only</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Adapter" data-metric="netspeed nettotal">
+      <sdpi-select setting="netAdapter" datasource="getAdapters" show-refresh placeholder="All adapters"></sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Show" data-metric="netspeed nettotal">
+      <sdpi-select setting="netMode">
+        <option value="both">Download &amp; Upload</option>
+        <option value="down">Download only</option>
+        <option value="up">Upload only</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Unit" data-metric="diskio netspeed">
+      <sdpi-select setting="rateUnit">
+        <option value="auto">Automatic</option>
+        <option value="KB">KB/s</option>
+        <option value="MB">MB/s</option>
+        <option value="GB">GB/s</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Decimals" data-metric="diskio netspeed">
+      <sdpi-select setting="rateDec">
+        <option value="0">0</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Both as" data-metric="diskio netspeed">
+      <sdpi-select setting="rateLayout">
+        <option value="lines">Two lines (table)</option>
+        <option value="single">One line</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item data-metric="diskio netspeed">
+      <sdpi-checkbox setting="showArrows" label="show arrows / words"></sdpi-checkbox>
+    </sdpi-item>
+    <sdpi-item label="List shows" data-metric="top" data-show="topMode=list">
+      <sdpi-checkbox setting="showName" label="name"></sdpi-checkbox>
+    </sdpi-item>
+    <sdpi-item data-metric="top" data-show="topMode=list">
+      <sdpi-checkbox setting="showTopVal" label="value"></sdpi-checkbox>
+    </sdpi-item>
+    <sdpi-item label="Name length" data-metric="top">
+      <sdpi-select setting="nameLen">
+        <option value="6">6</option><option value="8">8</option><option value="10">10</option>
+        <option value="12">12</option><option value="16">16</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Decimals" data-metric="top">
+      <sdpi-select setting="topDec">
+        <option value="0">0</option>
+        <option value="1">1</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Host" data-metric="ping">
+      <sdpi-textfield setting="host" placeholder="1.1.1.1"></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Detail" data-metric="ping">
+      <sdpi-select setting="pingDetail">
+        <option value="both">Jitter &amp; loss</option>
+        <option value="jitter">Jitter</option>
+        <option value="loss">Packet loss</option>
+        <option value="none">Nothing</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Measure" data-metric="pluginload">
+      <sdpi-select setting="loadOf">
+        <option value="plugin">This plugin (all its keys)</option>
+        <option value="total">OpenDeck total (app, window, all plugins)</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Own IP" data-metric="vpnstatus">
+      <sdpi-textfield setting="homeIP" placeholder="optional, e.g. 203.0.113.7"></sdpi-textfield>
+    </sdpi-item>
+    <div class="hint" data-metric="vpnstatus">Detects any VPN (Proton, WireGuard, OpenVPN, Windows) by the route internet traffic takes. With your fixed IP set, a public IP check every 2 min also warns about leaks.</div>
+    <sdpi-item label="Format" data-metric="clock date week">
+      <sdpi-textfield setting="fmt" placeholder="automatic" list="fmtList"><datalist id="fmtList">
+        <option value="HH:mm"></option><option value="HH:mm:ss"></option><option value="h:mm tt"></option>
+        <option value="dd.MM."></option><option value="dd.MM.yyyy"></option><option value="d. MMM"></option>
+        <option value="MMM d"></option><option value="ddd d."></option><option value="dddd"></option><option value="'KW' ww"></option>
+      </datalist></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Detail format" data-metric="clock date week">
+      <sdpi-textfield setting="fmtDetail" placeholder="automatic" list="fmtList2"><datalist id="fmtList2">
+        <option value="ddd dd.MM."></option><option value="dddd"></option><option value="ddd d. MMM"></option>
+        <option value="dd.MM.yyyy"></option><option value="ddd MMM d"></option><option value="'KW' ww"></option><option value="yyyy"></option>
+      </datalist></sdpi-textfield>
+    </sdpi-item>
+    <div class="hint" data-metric="clock date week">HH/H hour, hh/h 12 h, mm minute, ss second, tt AM/PM, d dd day, ddd dddd weekday, M MM MMM MMMM month, yy yyyy year, ww week, 'text' literal.</div>
+    <sdpi-item label="Time zone" data-metric="clock">
+      <sdpi-select setting="tz">
+        <option value="">Local</option>
+        <option value="Europe/Vienna">Vienna</option>
+        <option value="Europe/London">London</option>
+        <option value="Europe/Lisbon">Lisbon</option>
+        <option value="Europe/Moscow">Moscow</option>
+        <option value="UTC">UTC</option>
+        <option value="America/New_York">New York</option>
+        <option value="America/Chicago">Chicago</option>
+        <option value="America/Denver">Denver</option>
+        <option value="America/Los_Angeles">Los Angeles</option>
+        <option value="America/Sao_Paulo">São Paulo</option>
+        <option value="Asia/Dubai">Dubai</option>
+        <option value="Asia/Kolkata">India</option>
+        <option value="Asia/Shanghai">Shanghai</option>
+        <option value="Asia/Tokyo">Tokyo</option>
+        <option value="Australia/Sydney">Sydney</option>
+      </sdpi-select>
+    </sdpi-item>
+    <div class="hint" data-metric="miccheck">Press the key: the microphone is opened for 10 s and its level shown live, then closed again.</div>
+    <div class="hint" data-metric="wifi">On Windows 11 24H2+ the exact value needs location permission, otherwise bars × 20 %.</div>
+    <div class="hint" data-metric="top gpu vram procs pluginload">This sensor is sampled at most every 2 s to keep the load low.</div>
+
+    <sdpi-item label="Refresh">
+      <sdpi-select setting="interval">
+        <option value="1">every second</option>
+        <option value="2">every 2 s</option>
+        <option value="5">every 5 s</option>
+        <option value="10">every 10 s</option>
+        <option value="30">every 30 s</option>
+      </sdpi-select>
+    </sdpi-item>
+
+    <div data-num>
+    <div class="h">Graph</div>
+    <sdpi-item label="History">
+      <sdpi-checkbox setting="graph" label="graph in background"></sdpi-checkbox>
+    </sdpi-item>
+    <sdpi-item label="Style" data-show="graph=true">
+      <sdpi-select setting="graphStyle">
+        <option value="area">Area</option>
+        <option value="line">Line</option>
+        <option value="bars">Bars</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Time span" data-show="graph=true">
+      <sdpi-select setting="graphSpan">
+        <option value="30">30 s</option>
+        <option value="60">1 min</option>
+        <option value="120">2 min</option>
+        <option value="300">5 min</option>
+        <option value="600">10 min</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item data-show="graph=true">
+      <sdpi-checkbox setting="graphMarks" label="mark min / max"></sdpi-checkbox>
+    </sdpi-item>
+
+    </div>
+    <div data-num>
+    <div class="h" id="levelHead">Color levels</div>
+    <sdpi-item label="Yellow from">
+      <sdpi-textfield setting="warnAt" placeholder="empty = off, e.g. 60"></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Red from">
+      <sdpi-textfield setting="critAt" placeholder="empty = off, e.g. 85"></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item>
+      <sdpi-checkbox setting="warnBelow" label="warn when below (e.g. battery, free space)"></sdpi-checkbox>
+    </sdpi-item>
+    <sdpi-item label="Colors">
+      <sdpi-select setting="levelOn">
+        <option value="bg">Background</option>
+        <option value="text">Text</option>
+        <option value="graph">Graph / bar</option>
+      </sdpi-select>
+    </sdpi-item>
+    </div>
+  </div>
+
+  <div data-for="speakermute micmute bluetooth wifi hotspot vpn keepawake powerplan flushdns recyclebin clipboard screenshot lockkeys sysmon">
+    <sdpi-item label="Long press">
+      <sdpi-select setting="longPress">
+        <option value="auto">Open matching settings</option>
+        <option value="off">Off</option>
+      </sdpi-select>
+    </sdpi-item>
+  </div>
+
+  <!-- ===== appearance (all actions) ===== -->
+
+  <div class="h">Appearance</div>
+  <sdpi-item label="Show">
+    <sdpi-checkbox setting="showIcon" label="Icon"></sdpi-checkbox>
+  </sdpi-item>
+  <sdpi-item>
+    <sdpi-checkbox setting="showLabel" label="Caption"></sdpi-checkbox>
+  </sdpi-item>
+  <div data-for="sysmon">
+    <sdpi-item>
+      <sdpi-checkbox setting="showValue" label="Value"></sdpi-checkbox>
+    </sdpi-item>
+    <sdpi-item>
+      <sdpi-checkbox setting="showDetail" id="detailBox" label="Detail line"></sdpi-checkbox>
+    </sdpi-item>
+  </div>
+  <sdpi-item label="Caption">
+    <sdpi-textfield setting="label" placeholder="empty = automatic"></sdpi-textfield>
+  </sdpi-item>
+  <sdpi-item label="Font">
+    <sdpi-select setting="font" datasource="getFonts" show-refresh placeholder="Segoe UI"></sdpi-select>
+  </sdpi-item>
+  <sdpi-item>
+    <sdpi-checkbox setting="bold" label="bold"></sdpi-checkbox>
+  </sdpi-item>
+  <sdpi-item label="Icon size">
+    <sdpi-range setting="iconSize" min="30" max="200" step="5" showlabels></sdpi-range>
+  </sdpi-item>
+  <sdpi-item label="Line width">
+    <sdpi-range setting="stroke" min="1" max="3" step="0.25" showlabels></sdpi-range>
+  </sdpi-item>
+
+  <div class="h">Font sizes</div>
+  <sdpi-item label="Caption">
+    <sdpi-select setting="labelMode">
+      <option value="auto">Auto (fill)</option>
+      <option value="minmax">Auto, min / max</option>
+      <option value="fixed">Fixed</option>
+      <option value="stable">Stable (widest value)</option>
+    </sdpi-select>
+  </sdpi-item>
+  <sdpi-item label="px" data-show="labelMode=fixed">
+    <sdpi-textfield setting="labelPx" placeholder="18"></sdpi-textfield>
+  </sdpi-item>
+  <sdpi-item label="Min px" data-show="labelMode=minmax|stable">
+    <sdpi-textfield setting="labelMin" placeholder="12"></sdpi-textfield>
+  </sdpi-item>
+  <sdpi-item label="Max px" data-show="labelMode=minmax|stable">
+    <sdpi-textfield setting="labelMax" placeholder="40"></sdpi-textfield>
+  </sdpi-item>
+  <sdpi-item label="Value">
+    <sdpi-select setting="valueMode">
+      <option value="auto">Auto (fill)</option>
+      <option value="minmax">Auto, min / max</option>
+      <option value="fixed">Fixed</option>
+      <option value="stable">Stable (widest value)</option>
+    </sdpi-select>
+  </sdpi-item>
+  <sdpi-item label="px" data-show="valueMode=fixed">
+    <sdpi-textfield setting="valuePx" placeholder="18"></sdpi-textfield>
+  </sdpi-item>
+  <sdpi-item label="Min px" data-show="valueMode=minmax|stable">
+    <sdpi-textfield setting="valueMin" placeholder="12"></sdpi-textfield>
+  </sdpi-item>
+  <sdpi-item label="Max px" data-show="valueMode=minmax|stable">
+    <sdpi-textfield setting="valueMax" placeholder="40"></sdpi-textfield>
+  </sdpi-item>
+  <sdpi-item label="Detail">
+    <sdpi-select setting="detailMode">
+      <option value="auto">Auto (fill)</option>
+      <option value="minmax">Auto, min / max</option>
+      <option value="fixed">Fixed</option>
+      <option value="stable">Stable (widest value)</option>
+    </sdpi-select>
+  </sdpi-item>
+  <sdpi-item label="px" data-show="detailMode=fixed">
+    <sdpi-textfield setting="detailPx" placeholder="18"></sdpi-textfield>
+  </sdpi-item>
+  <sdpi-item label="Min px" data-show="detailMode=minmax|stable">
+    <sdpi-textfield setting="detailMin" placeholder="12"></sdpi-textfield>
+  </sdpi-item>
+  <sdpi-item label="Max px" data-show="detailMode=minmax|stable">
+    <sdpi-textfield setting="detailMax" placeholder="40"></sdpi-textfield>
+  </sdpi-item>
+  <sdpi-item label="Auto weight">
+    <sdpi-range setting="textSize" min="30" max="200" step="5" showlabels></sdpi-range>
+  </sdpi-item>
+  <sdpi-item label="Overall">
+    <sdpi-range setting="overallSize" min="30" max="100" step="5" showlabels></sdpi-range>
+  </sdpi-item>
+
+  <div class="h">Colors</div>
+  <sdpi-item label="Background">
+    <sdpi-select setting="bgMode">
+      <option value="solid">Solid</option>
+      <option value="gradient">Gradient (top → bottom)</option>
+    </sdpi-select>
+  </sdpi-item>
+  <sdpi-item label="Color" id="bgLabel">
+    <sdpi-color setting="bgColor"></sdpi-color>
+  </sdpi-item>
+  <sdpi-item label="Color 2" data-show="bgMode=gradient">
+    <sdpi-color setting="bgColor2"></sdpi-color>
+  </sdpi-item>
+  <sdpi-item label="Icon">
+    <sdpi-color setting="iconColor"></sdpi-color>
+  </sdpi-item>
+  <sdpi-item label="Text">
+    <sdpi-color setting="textColor"></sdpi-color>
+  </sdpi-item>
+  <div data-for="speakermute micmute bluetooth wifi hotspot vpn keepawake powerplan lockkeys sysmon">
+    <sdpi-item label="Backgr. (off)">
+      <sdpi-color setting="offBgColor"></sdpi-color>
+    </sdpi-item>
+    <sdpi-item label="Icon (off)">
+      <sdpi-color setting="offIconColor"></sdpi-color>
+    </sdpi-item>
+  </div>
+  <div data-for="sysmon">
+    <sdpi-item label="Graph">
+      <sdpi-color setting="graphColor"></sdpi-color>
+    </sdpi-item>
+    <sdpi-item label="Graph 2" data-metric="diskio netspeed">
+      <sdpi-color setting="graphColor2"></sdpi-color>
+    </sdpi-item>
+    <div class="hint" data-metric="diskio netspeed">With both directions the graph shows two curves on one scale: download / read in the graph color, upload / write as a line in color 2.</div>
+    <sdpi-item label="Yellow">
+      <sdpi-color setting="warnColor"></sdpi-color>
+    </sdpi-item>
+  </div>
+  <div data-for="sysmon shutdowntimer shutdown restart advancedrestart logoff killwindow recyclebin">
+    <sdpi-item label="Red">
+      <sdpi-color setting="critColor"></sdpi-color>
+    </sdpi-item>
+  </div>
+
+  <sdpi-item>
+    <sdpi-button id="reset">Reset appearance</sdpi-button>
+  </sdpi-item>
+  <div style="height:56px"></div>
+  <div id="savebar">
+    <sdpi-button id="save">Save</sdpi-button>
+    <span id="savemsg"></span>
+  </div>
+
+<script>
+  const client = SDPIComponents.streamDeckClient;
+  const DE = {"Confirm": "Bestätigung","None – run immediately": "Keine – sofort ausführen","Hold (0.8 s)": "Gedrückt halten (0,8 s)","Press twice": "Zweimal drücken","Minutes": "Minuten","Then": "Danach","Shut down": "Herunterfahren","Restart": "Neustart","Blink from": "Blinken ab","never": "nie","1 min before": "1 min vorher","2 min before": "2 min vorher","5 min before": "5 min vorher","10 min before": "10 min vorher","15 min before": "15 min vorher","Press to start the timer, press again to cancel it (shutdown /a).": "Drücken startet den Timer, nochmal drücken bricht ihn ab (shutdown /a).","Mode": "Modus","Cycle through plans": "Der Reihe nach durchschalten","Activate a fixed plan": "Festen Plan aktivieren","Select plan": "Plan wählen","Auto off": "Automatisch aus","after 15 min": "nach 15 min","after 30 min": "nach 30 min","after 1 h": "nach 1 h","after 2 h": "nach 2 h","after 4 h": "nach 4 h","after 8 h": "nach 8 h","Display": "Anzeige","keep display on too": "auch Bildschirm anlassen","Function": "Funktion","Volume up": "Lauter","Volume down": "Leiser","Set to value": "Auf festen Wert","Step (%)": "Schritt (%)","Target (%)": "Zielwert (%)","show current volume": "aktuelle Lautstärke zeigen","Toggle (on / off)": "Umschalten (an / aus)","Push-to-talk (on while held)": "Push-to-Talk (an solange gedrückt)","Next track": "Nächster Titel","Previous track": "Vorheriger Titel","VPN profile": "VPN-Profil","Select profile": "Profil wählen","Only VPN profiles from Windows Settings → Network → VPN. If Windows needs credentials, the connection dialog opens.": "Nur VPN-Profile aus Windows-Einstellungen → Netzwerk → VPN. Fragt Windows nach Zugangsdaten, öffnet sich der Verbindungsdialog.","show size on the key": "Größe auf der Taste zeigen","Type": "Art","Region (Snipping Tool)": "Bereich (Snipping Tool)","Full screen → Pictures\\Screenshots": "Vollbild → Bilder\\Screenshots","Active window → clipboard": "Aktives Fenster → Zwischenablage","Page": "Seite","Drive": "Laufwerk","Select drive": "Laufwerk wählen","Key": "Taste","CPU usage": "CPU-Auslastung","CPU: busiest core": "CPU: höchster Kern","CPU clock": "CPU-Takt","RAM used (%)": "RAM belegt (%)","RAM used (GB)": "RAM belegt (GB)","RAM free (GB)": "RAM frei (GB)","Commit / page file": "Commit / Auslagerung","GPU usage": "GPU-Auslastung","GPU memory (VRAM)": "GPU-Speicher (VRAM)","Top processes": "Top-Prozesse","Process count": "Anzahl Prozesse","Drives": "Laufwerke","Free space": "Freier Speicher","Activity (%)": "Aktivität (%)","Read / write": "Lesen / Schreiben","Recycle bin size": "Größe Papierkorb","Network": "Netzwerk","Traffic since start": "Traffic seit Start","Online status": "Online-Status","Local IP": "Lokale IP","Public IP": "Öffentliche IP","Wi-Fi signal strength": "WLAN-Signalstärke","VPN connected?": "VPN verbunden?","Battery": "Akku","Charge level": "Ladestand","Charging / battery": "Lädt / Akku","Time left": "Restlaufzeit","Volume": "Lautstärke","Output device": "Ausgabegerät","Microphone level": "Mikrofon-Pegel","System / time": "System / Zeit","Clock": "Uhrzeit","Date": "Datum","Calendar week": "Kalenderwoche","Idle time": "Leerlaufzeit","Restart pending": "Neustart ausstehend","Active power plan": "Aktiver Energieplan","PC name": "PC-Name","User": "Benutzer","Sort by": "Sortieren nach","Layout": "Darstellung","One rank (name + value)": "Ein Platz (Name + Wert)","List": "Liste","Rank": "Platz","#1 – highest usage": "#1 – höchster Verbrauch","Count": "Anzahl","Unit": "Einheit","Percent": "Prozent","Show": "Zeigen","Read & write": "Lesen & Schreiben","Read only": "Nur Lesen","Write only": "Nur Schreiben","Download only": "Nur Download","Upload only": "Nur Upload","Time zone": "Zeitzone","Local": "Lokal","Vienna": "Wien","Lisbon": "Lissabon","Moscow": "Moskau","India": "Indien","Tokyo": "Tokio","Seconds": "Sekunden","show seconds": "Sekunden anzeigen","Keeps the microphone open while the key is visible (Windows then shows the microphone icon).": "Hält das Mikrofon offen, solange die Taste sichtbar ist (Windows zeigt dann das Mikrofon-Symbol).","On Windows 11 24H2+ the exact value needs location permission, otherwise bars × 20 %.": "Ab Windows 11 24H2 braucht der genaue Wert die Standort-Berechtigung, sonst Balken × 20 %.","Refresh": "Aktualisieren","every second": "jede Sekunde","every 2 s": "alle 2 s","every 5 s": "alle 5 s","every 10 s": "alle 10 s","every 30 s": "alle 30 s","History": "Verlauf","graph in background": "Graph im Hintergrund","Warn at": "Warnen ab","empty = off, e.g. 90": "leer = aus, z.B. 90","warn when below (e.g. battery, free space)": "warnen wenn darunter (z.B. Akku, freier Speicher)","Appearance": "Darstellung","Caption": "Beschriftung","empty = automatic": "leer = automatisch","Font": "Schrift","bold": "fett","Icon size": "Icon-Größe","Text size": "Text-Größe","Overall": "Gesamt","Line width": "Linienstärke","Colors": "Farben","Background": "Hintergrund","Solid": "Einfarbig","Gradient (top → bottom)": "Verlauf (oben → unten)","Color": "Farbe","Color 2": "Farbe 2","Backgr. (off)": "Hintergr. (aus)","Backgr. (on)": "Hintergr. (an)","Icon (off)": "Icon (aus)","Warn color": "Warnfarbe","Reset appearance": "Darstellung zurücksetzen","Save": "Speichern","Saved ✓": "Gespeichert ✓","Not saved – press Save": "Nicht gespeichert – Speichern drücken","Drives (eject)": "Laufwerke"};
+  Object.assign(DE, {"Mode": "Modus", "In X minutes": "In X Minuten", "At a time of day": "Zu einer Uhrzeit", "Time": "Uhrzeit", "Value": "Wert", "Free (GB)": "Frei (GB)", "Used (GB)": "Belegt (GB)", "Free (%)": "Frei (%)", "Used (%)": "Belegt (%)", "Adapter": "Adapter", "All adapters": "Alle Adapter", "Automatic": "Automatisch", "Decimals": "Nachkommastellen", "Both as": "Beides als", "Two lines (table)": "Zwei Zeilen (Tabelle)", "One line": "Eine Zeile", "show arrows / words": "Pfeile / Wörter zeigen", "List shows": "Liste zeigt", "name": "Name", "value": "Wert", "Name length": "Namenslänge", "Detail": "Detail", "Jitter & loss": "Jitter & Verlust", "Jitter": "Jitter", "Packet loss": "Paketverlust", "Nothing": "Nichts", "Measure": "Messen", "This plugin": "Dieses Plugin", "Own IP": "Eigene IP", "optional, e.g. 203.0.113.7": "optional, z.B. 203.0.113.7", "Detects any VPN (Proton, WireGuard, OpenVPN, Windows) by the route internet traffic takes. With your fixed IP set, a public IP check every 2 min also warns about leaks.": "Erkennt jedes VPN (Proton, WireGuard, OpenVPN, Windows) an der Route des Internetverkehrs. Mit eingetragener fester IP warnt zusätzlich ein IP-Abgleich alle 2 min vor Lecks.", "Format": "Format", "Detail format": "Detail-Format", "automatic": "automatisch", "HH/H hour, hh/h 12 h, mm minute, ss second, tt AM/PM, d dd day, ddd dddd weekday, M MM MMM MMMM month, yy yyyy year, ww week, 'text' literal.": "HH/H Stunde, hh/h 12 h, mm Minute, ss Sekunde, tt AM/PM, d dd Tag, ddd dddd Wochentag, M MM MMM MMMM Monat, yy yyyy Jahr, ww Woche, 'Text' wörtlich.", "Press the key: the microphone is opened for 10 s and its level shown live, then closed again.": "Taste drücken: Das Mikrofon wird für 10 s geöffnet, der Pegel live angezeigt und danach wieder geschlossen.", "This sensor is sampled at most every 2 s to keep the load low.": "Dieser Sensor wird höchstens alle 2 s abgefragt, um die Last niedrig zu halten.", "Graph": "Graph", "Style": "Stil", "Area": "Fläche", "Line": "Linie", "Bars": "Balken", "Time span": "Zeitraum", "mark min / max": "Min / Max markieren", "Color levels": "Farbstufen", "Yellow from": "Gelb ab", "Red from": "Rot ab", "empty = off, e.g. 60": "leer = aus, z.B. 60", "empty = off, e.g. 85": "leer = aus, z.B. 85", "Text": "Text", "Graph / bar": "Graph / Balken", "Long press": "Langer Druck", "Open matching settings": "Passende Einstellungen öffnen", "Off": "Aus", "Detail line": "Detailzeile", "Font sizes": "Schriftgrößen", "Auto (fill)": "Auto (füllen)", "Auto, min / max": "Auto, Min / Max", "Fixed": "Fix", "Stable (widest value)": "Stabil (breitester Wert)", "Auto weight": "Auto-Gewichtung", "Yellow": "Gelb", "Red": "Rot", "Template": "Vorlage", "Save as template": "Als Vorlage speichern", "include colors": "inkl. Farben", "Use template on this key": "Vorlage auf diese Taste anwenden", "Use template on all keys": "Vorlage auf alle Tasten anwenden", "Delete template": "Vorlage löschen", "New keys and keys without own appearance settings use the template. \"Use template\" removes this key's own appearance settings.": "Neue Tasten und Tasten ohne eigene Darstellung nutzen die Vorlage. „Vorlage anwenden“ entfernt die eigenen Darstellungs-Einstellungen der Taste.", "Layout": "Darstellung", "One sensor": "Ein Sensor", "Two sensors with bars": "Zwei Sensoren mit Balken", "2nd sensor": "2. Sensor", "Rotation": "Rotation", "cycle through several sensors": "mehrere Sensoren durchwechseln", "Sensors": "Sensoren", "Switch every": "Wechseln alle", "only on press": "nur bei Druck", "press = next sensor": "Drücken = nächster Sensor", "Mic check (press, 10 s)": "Mic-Check (drücken, 10 s)", "Plugin / OpenDeck load": "Plugin- / OpenDeck-Last", "Detail: used / total": "Detail: belegt / gesamt", "Detail: total": "Detail: gesamt", "Detail: of total": "Detail: von gesamt", "Detail: process name": "Detail: Prozessname", "Detail: date": "Detail: Datum", "Detail: jitter / loss": "Detail: Jitter / Verlust", "Detail: adapter / IP": "Detail: Adapter / IP", "Detail: charging": "Detail: lädt", "Detail: RAM": "Detail: RAM", "Detail: countdown": "Detail: Countdown", "Detail: error / info": "Detail: Fehler / Info", "Template saved ✓": "Vorlage gespeichert ✓"});
+  Object.assign(DE, {"Two sensors with bars (experimental)": "Zwei Sensoren mit Balken (experimentell)", "Experimental: only number sensors (CPU, RAM, GPU, disk, ping, Wi-Fi, battery, volume, load). Others show \"n/a\".": "Experimentell: nur Zahlen-Sensoren (CPU, RAM, GPU, Laufwerk, Ping, WLAN, Akku, Lautstärke, Last). Andere zeigen „n/a“.", "This plugin (all its keys)": "Dieses Plugin (alle seine Tasten)", "OpenDeck total (app, window, all plugins)": "OpenDeck gesamt (App, Fenster, alle Plugins)", "both sensors": "beide Sensoren", "CPU usage (%)": "CPU-Auslastung (%)", "busiest core (%)": "höchster Kern (%)", "CPU clock (GHz)": "CPU-Takt (GHz)", "RAM used (GB)": "RAM belegt (GB)", "RAM free (GB)": "RAM frei (GB)", "Commit (%)": "Commit (%)", "GPU usage (%)": "GPU-Auslastung (%)", "VRAM used (GB)": "VRAM belegt (GB)", "process RAM (GB)": "Prozess-RAM (GB)", "process CPU (%)": "Prozess-CPU (%)", "processes (count)": "Prozesse (Anzahl)", "free space (GB)": "freier Speicher (GB)", "used space (GB)": "belegter Speicher (GB)", "free space (%)": "freier Speicher (%)", "used space (%)": "belegter Speicher (%)", "disk activity (%)": "Laufwerksaktivität (%)", "read + write (MB/s)": "Lesen + Schreiben (MB/s)", "network (MB/s)": "Netzwerk (MB/s)", "recycle bin (GB)": "Papierkorb (GB)", "ping (ms)": "Ping (ms)", "Wi-Fi signal (%)": "WLAN-Signal (%)", "battery (%)": "Akku (%)", "time left (min)": "Restlaufzeit (min)", "volume (%)": "Lautstärke (%)", "idle time (min)": "Leerlauf (min)", "CPU load (%)": "CPU-Last (%)", "Reset appearance": "Darstellung zurücksetzen"});
+  Object.assign(DE, {"Graph 2": "Graph 2", "With both directions the graph shows two curves on one scale: download / read in the graph color, upload / write as a line in color 2.": "Bei beiden Richtungen zeigt der Graph zwei Kurven auf einer Skala: Download / Lesen in der Graph-Farbe, Upload / Schreiben als Linie in Farbe 2."});
+  let isDE = false;
+  const T = (t) => (isDE && DE[t]) || t;
+  const STYLE_KEYS = ["showIcon","showLabel","showValue","showDetail","font","bold","iconSize","textSize","overallSize","stroke",
+    "labelMode","labelPx","labelMin","labelMax","valueMode","valuePx","valueMin","valueMax","detailMode","detailPx","detailMin","detailMax",
+    "graphStyle","graphMarks","bgMode","bgColor","bgColor2","iconColor","textColor","offBgColor","offIconColor","graphColor","warnColor","critColor","levelOn"];
+  const DETAIL = { ram:"Detail: used / total", commit:"Detail: used / total", ramused:"Detail: total", ramfree:"Detail: total",
+    diskfree:"Detail: of total", top:"Detail: process name", clock:"Detail: date", date:"Detail: date", week:"Detail: date",
+    ping:"Detail: jitter / loss", vpnstatus:"Detail: adapter / IP", battery:"Detail: charging", batterystate:"Detail: charging",
+    pluginload:"Detail: RAM", miccheck:"Detail: countdown" };
+
+  // what the numeric value of each sensor is (graph + color levels); others have no history
+  const NUM = {
+    cpu: () => "CPU usage (%)", cpucore: () => "busiest core (%)", cpuclock: () => "CPU clock (GHz)",
+    ram: () => val("ramUnit") === "gb" ? "RAM used (GB)" : "RAM used (%)", ramused: () => "RAM used (GB)", ramfree: () => "RAM free (GB)",
+    commit: () => "Commit (%)", gpu: () => "GPU usage (%)", vram: () => "VRAM used (GB)",
+    top: () => val("topMode") === "list" ? null : (val("topBy") === "ram" ? "process RAM (GB)" : "process CPU (%)"),
+    procs: () => "processes (count)",
+    diskfree: () => ({ free: "free space (GB)", used: "used space (GB)", pctfree: "free space (%)", pctused: "used space (%)" })[val("diskValue") || "free"],
+    diskact: () => "disk activity (%)", diskio: () => "read + write (MB/s)", netspeed: () => "network (MB/s)",
+    recycle: () => "recycle bin (GB)", ping: () => "ping (ms)", wifi: () => "Wi-Fi signal (%)", battery: () => "battery (%)",
+    batterytime: () => "time left (min)", volume: () => "volume (%)", idle: () => "idle time (min)", pluginload: () => "CPU load (%)"
+  };
+  const DUAL_OK = ["cpu","cpucore","cpuclock","ram","ramused","ramfree","commit","gpu","vram","diskfree","diskact","ping","wifi","battery","volume","pluginload"];
+
+  // the 2nd sensor (two-sensor layout) offers number sensors only
+  (function fillSensorLists() {
+    const main = document.getElementById("metric"), m2 = document.getElementById("metric2");
+    main.querySelectorAll("option").forEach(o => { if (DUAL_OK.includes(o.value)) m2.appendChild(o.cloneNode(true)); });
+  })();
+
+  const reLabel = (el, text) => { if (el.getAttribute("label") !== text) { el.removeAttribute("label"); el.setAttribute("label", text); } };
+  const TOGGLES = "speakermute micmute bluetooth wifi hotspot vpn keepawake powerplan lockkeys".split(" ");
+  let actionId = "", settings = {}, defaults = {}, ready = false;
+
+  const val = (k) => (settings[k] !== undefined && settings[k] !== "" ? String(settings[k]) : (defaults[k] ?? ""));
+
+  // translate the static texts (English is the default)
+  function translate() {
+    if (!isDE) return;
+    // sdpi only notices a changed label after it was removed first
+    const re = (el, a) => { const v = T(el.getAttribute(a)); el.removeAttribute(a); el.setAttribute(a, v); };
+    document.querySelectorAll("sdpi-item[label], sdpi-checkbox[label]").forEach(el => re(el, "label"));
+    document.querySelectorAll("[placeholder]").forEach(el => re(el, "placeholder"));
+    document.querySelectorAll(".h, .hint, sdpi-button").forEach(el => { el.textContent = T(el.textContent.trim()); });
+    document.querySelectorAll("optgroup").forEach(el => { el.label = T(el.label); });
+    document.querySelectorAll("option").forEach(el => { el.textContent = T(el.textContent.trim()); });
+    document.querySelectorAll("sdpi-select:not([datasource]), sdpi-checkbox-list").forEach(el => el.refresh && el.refresh());
+  }
+
+  // show only the sections that belong to this action / metric / mode
+  function apply() {
+    document.querySelectorAll("[data-for]").forEach(el => {
+      el.hidden = !el.dataset.for.split(" ").includes(actionId);
+    });
+    const metric = val("metric") || "cpu";
+    document.querySelectorAll("[data-metric]").forEach(el => {
+      el.hidden = !el.dataset.metric.split(" ").includes(metric);
+    });
+    const cond = (expr) => {
+      const m = expr.match(/^(\w+)(!?=)(.*)$/);
+      const hit = m[3].split("|").includes(val(m[1]));
+      return m[2] === "=" ? hit : !hit;
+    };
+    document.querySelectorAll("[data-show]").forEach(el => {
+      if (el.hasAttribute("data-metric") && el.hidden) return;
+      el.hidden = !(cond(el.dataset.show) && (!el.dataset.show2 || cond(el.dataset.show2)));
+    });
+    reLabel(document.getElementById("detailBox"), T(DETAIL[metric] || "Detail line"));
+    // graph + color levels only where a number is traced; say which one
+    const dual = val("layout") === "dual";
+    const what = dual ? "both sensors" : (NUM[metric] ? NUM[metric]() : null);
+    document.querySelectorAll("[data-num]").forEach((el, i) => { el.hidden = !what || (dual && i === 0); });
+    if (what) document.getElementById("levelHead").textContent = T("Color levels") + " – " + T(what);
+    reLabel(document.getElementById("bgLabel"), TOGGLES.includes(actionId) ? T("Backgr. (on)") : T("Color"));
+  }
+
+  // Save: persist via OpenDeck and push the settings straight to the plugin as well
+  let saveTimer = null;
+  function save(manual) {
+    clearTimeout(saveTimer);
+    const s = JSON.parse(JSON.stringify(settings));
+    client.setSettings(s);
+    client.send("sendToPlugin", { event: "saveSettings", settings: s, manual: !!manual });
+    if (!manual) return;
+    const msg = document.getElementById("savemsg");
+    msg.textContent = T("Saved ✓");
+    setTimeout(() => { msg.textContent = ""; }, 1800);
+  }
+
+  // the plugin sends its per-action defaults so empty fields show the real values
+  client.sendToPropertyInspector.subscribe(msg => {
+    const p = msg.payload || {};
+    if (p.event !== "defaults") return;
+    defaults = p.values || {};
+    document.querySelectorAll("[setting]").forEach(el => {
+      const k = el.getAttribute("setting"), d = defaults[k];
+      if (d === undefined) return;
+      if (el.tagName === "SDPI-CHECKBOX") {
+        d === "true" ? el.setAttribute("default", "true") : el.removeAttribute("default");
+      } else if (el.tagName !== "SDPI-TEXTFIELD") {
+        el.setAttribute("default", d);
+      }
+    });
+    apply();
+  });
+
+  client.didReceiveSettings.subscribe(e => { settings = Object.assign({}, (e.payload && e.payload.settings) || {}); apply(); });
+
+  // every change is applied right away (debounced); the sensor choice immediately
+  document.querySelectorAll("[setting]").forEach(el =>
+    el.addEventListener("valuechange", () => {
+      settings[el.getAttribute("setting")] = el.value;
+      apply();
+      if (!ready) return; // values being loaded, not a user change
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => save(false), el.getAttribute("setting") === "metric" ? 50 : 500);
+    }));
+
+  document.getElementById("save").addEventListener("click", () => save(true));
+
+  const flashMsg = (t) => { const m = document.getElementById("savemsg"); m.textContent = T(t); setTimeout(() => { m.textContent = ""; }, 2000); };
+  document.getElementById("reset").addEventListener("click", () => {
+    STYLE_KEYS.forEach(k => delete settings[k]);
+    save(true);
+    setTimeout(() => location.reload(), 300);
+  });
+  client.getConnectionInfo().then(info => {
+    actionId = (info.actionInfo.action || "").split(".").pop();
+    settings = Object.assign({}, (info.actionInfo.payload && info.actionInfo.payload.settings) || {});
+    const lang = ((info.info && info.info.application && info.info.application.language) || "en").toLowerCase();
+    isDE = lang.startsWith("de");
+    document.documentElement.lang = isDE ? "de" : "en";
+    translate();
+    apply();
+    client.send("sendToPlugin", { event: "getDefaults" });
+    setTimeout(() => { ready = true; }, 1500);
+  });
+</script>
+</body>
+</html>

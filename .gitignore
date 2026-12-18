@@ -1,0 +1,4 @@
+# build output (the release workflow builds and attaches it)
+*.exe
+*.zip
+/dist/

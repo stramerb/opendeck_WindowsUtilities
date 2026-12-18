@@ -1,0 +1,112 @@
+{
+  "Description": "Windows-Standardfunktionen (Power, Audio, Bluetooth/WLAN, Hotspot, VPN, Tools) und Systemanzeigen. Ohne Admin-Rechte.",
+  "Name": "Windows Utilities",
+  "com.stramerb.winutils.advancedrestart": {
+    "Name": "Neustart: erweiterte Optionen",
+    "Tooltip": "Neustart ins Windows-Wiederherstellungsmenü."
+  },
+  "com.stramerb.winutils.bluetooth": {
+    "Name": "Bluetooth",
+    "Tooltip": "Bluetooth an / aus. Toggle."
+  },
+  "com.stramerb.winutils.clipboard": {
+    "Name": "Zwischenablage leeren",
+    "Tooltip": "Leert Zwischenablage und Verlauf."
+  },
+  "com.stramerb.winutils.ejectdrive": {
+    "Name": "USB auswerfen",
+    "Tooltip": "Wirft ein Laufwerk sicher aus."
+  },
+  "com.stramerb.winutils.flushdns": {
+    "Name": "DNS-Cache leeren",
+    "Tooltip": "ipconfig /flushdns"
+  },
+  "com.stramerb.winutils.hotspot": {
+    "Name": "Mobiler Hotspot",
+    "Tooltip": "Mobilen Hotspot an / aus. Toggle."
+  },
+  "com.stramerb.winutils.keepawake": {
+    "Name": "Wach halten",
+    "Tooltip": "Verhindert Standby (und optional Bildschirm-Aus). Toggle."
+  },
+  "com.stramerb.winutils.killwindow": {
+    "Name": "Fenster beenden",
+    "Tooltip": "Beendet die App im Vordergrund (halten)."
+  },
+  "com.stramerb.winutils.lock": {
+    "Name": "Bildschirm sperren",
+    "Tooltip": "Sperrt den PC (wie Win+L)."
+  },
+  "com.stramerb.winutils.lockkeys": {
+    "Name": "Caps / Num / Scroll Lock",
+    "Tooltip": "Schaltet die Taste um und zeigt den Zustand."
+  },
+  "com.stramerb.winutils.logoff": {
+    "Name": "Abmelden",
+    "Tooltip": "Meldet den aktuellen Benutzer ab."
+  },
+  "com.stramerb.winutils.media": {
+    "Name": "Medien",
+    "Tooltip": "Play/Pause, Weiter, Zurück, Stop."
+  },
+  "com.stramerb.winutils.micmute": {
+    "Name": "Mikrofon stumm",
+    "Tooltip": "Mikrofon stumm / an oder Push-to-Talk."
+  },
+  "com.stramerb.winutils.powerplan": {
+    "Name": "Energiesparplan",
+    "Tooltip": "Wechselt den Energiesparplan (fest oder der Reihe nach)."
+  },
+  "com.stramerb.winutils.recyclebin": {
+    "Name": "Papierkorb leeren",
+    "Tooltip": "Leert den Papierkorb, zeigt die Größe."
+  },
+  "com.stramerb.winutils.restart": {
+    "Name": "Neustart",
+    "Tooltip": "Startet den PC neu (Bestätigung einstellbar)."
+  },
+  "com.stramerb.winutils.restartexplorer": {
+    "Name": "Explorer neu starten",
+    "Tooltip": "Startet explorer.exe neu (hängende Taskleiste)."
+  },
+  "com.stramerb.winutils.screenshot": {
+    "Name": "Screenshot",
+    "Tooltip": "Bereich (Snipping Tool), Vollbild oder aktives Fenster."
+  },
+  "com.stramerb.winutils.settings": {
+    "Name": "Windows-Einstellung",
+    "Tooltip": "Öffnet eine Seite der Windows-Einstellungen."
+  },
+  "com.stramerb.winutils.shutdown": {
+    "Name": "Herunterfahren",
+    "Tooltip": "Fährt den PC herunter (Bestätigung einstellbar)."
+  },
+  "com.stramerb.winutils.shutdowntimer": {
+    "Name": "Shutdown-Timer",
+    "Tooltip": "Herunterfahren/Neustart nach X Minuten. Nochmal drücken = abbrechen."
+  },
+  "com.stramerb.winutils.speakermute": {
+    "Name": "Ton stumm",
+    "Tooltip": "Lautsprecher stumm / an. Toggle."
+  },
+  "com.stramerb.winutils.sysmon": {
+    "Name": "Systemanzeige",
+    "Tooltip": "CPU, RAM, GPU, Laufwerke, Netzwerk, Akku, Uhr … (Auswahl in den Einstellungen)."
+  },
+  "com.stramerb.winutils.taskmanager": {
+    "Name": "Task-Manager",
+    "Tooltip": "Öffnet den Task-Manager."
+  },
+  "com.stramerb.winutils.volume": {
+    "Name": "Lautstärke",
+    "Tooltip": "Lauter, leiser oder auf festen Wert. Gedrückt halten wiederholt."
+  },
+  "com.stramerb.winutils.vpn": {
+    "Name": "VPN",
+    "Tooltip": "Windows-VPN-Profil verbinden / trennen. Toggle."
+  },
+  "com.stramerb.winutils.wifi": {
+    "Name": "WLAN",
+    "Tooltip": "WLAN an / aus. Toggle."
+  }
+}
